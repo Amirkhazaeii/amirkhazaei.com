@@ -1,6 +1,7 @@
 # amirkhazaei.com
 
-Personal research site. Static HTML + Three.js, no build step, hosted on GitHub Pages.
+Personal research site. Static HTML + Three.js, hosted on GitHub Pages. One small script,
+`tools/build.py`, generates the project pages and version-stamps every page (see Publish).
 Design after Nothing: black and white with slowly drifting accents from Apple's dark-mode
 palette (green round to pink; each project has its own colour, see assets/js/palette.js),
 Roboto Flex + Roboto Mono, dark theme only.
@@ -30,7 +31,8 @@ installations/           live web builds of interactive pieces (Phytoplankton �
    the latest work: the most recent project gets the biggest bubble, each older one a step smaller.
    `scene` picks a 3D intro; leave it out to use the cover image. A section can hold an `image`,
    a `video` (+ `poster`), or an `embed` URL (loaded when the visitor clicks Run it here).
-3. Run `python tools/build.py` to create `projects/<slug>/index.html`.
+3. Run `python tools/build.py` to create `projects/<slug>/index.html`. Run it again whenever
+   you change a project's title, tagline, cover or slug.
 
 The home page adds a bubble and an index entry automatically. The bubble is a swarm of points
 that stipples the cover image; hovering it fills it in with the image's own colours. Bump
@@ -54,14 +56,30 @@ Add to `publications` in `data/site.json`:
 python tools/serve.py 8933
 ```
 
-Then open http://127.0.0.1:8933/ (this server disables caching, so edits show on reload).
+Then open http://127.0.0.1:8933/ (this server disables caching, so edits show on reload,
+and a forgotten `tools/build.py` run only shows up on the live site).
 
-## Publish (GitHub Pages + Namecheap)
+## Publish
 
-1. Push this folder to a public GitHub repo. In the repo, open **Settings → Pages**, deploy from
-   branch `main`, folder `/ (root)`, and set the custom domain to `amirkhazaei.com`. The `CNAME`
-   file is already here.
-2. In Namecheap, open **Advanced DNS** for amirkhazaei.com. Delete the parking records, then add
-   four `A` records for host `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
-   `185.199.111.153`, and a `CNAME` for host `www` → `Amirkhazaeii.github.io.`
-3. When the DNS check passes, tick **Enforce HTTPS** in GitHub's Pages settings.
+GitHub Pages deploys branch `main`, folder `/ (root)`, to
+https://amirkhazaeii.github.io/amirkhazaei.com/ about a minute after each push.
+
+1. If you changed `assets/css/site.css` or anything in `assets/js`, run `python tools/build.py`
+   and commit the pages it rewrites. It stamps every stylesheet and script URL with a hash of
+   the file (`site.css?v=...`), so a reload fetches the new version. Without it, browsers can
+   keep the old file for up to 10 minutes.
+2. Push `main`.
+
+GitHub Pages lets browsers reuse each page for 10 minutes, so after a push reload any page you
+already had open. Images, videos and terrain files are not stamped: to replace one, save the
+new file under a new name and point `data/site.json` at it.
+
+### Custom domain (not connected yet)
+
+The DNS for amirkhazaei.com is managed in Cloudflare (it uses Cloudflare's nameservers), not in
+Namecheap. In Cloudflare, under **DNS → Records**, replace the web records for `@` and `www` with
+four `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+`185.199.111.153` and a `CNAME` for `www` → `amirkhazaeii.github.io`, all set to **DNS only**.
+Keep the `eforward` MX records and the SPF TXT record, which run email forwarding. Then add a
+`CNAME` file containing `amirkhazaei.com`, set the custom domain under **Settings → Pages**, and
+tick **Enforce HTTPS** once GitHub has issued the certificate.

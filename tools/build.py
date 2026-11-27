@@ -1,15 +1,27 @@
-"""Generate one page per project from data/site.json.
+"""Generate one page per project from data/site.json, and version-stamp every page.
 
     python tools/build.py
 
 Writes projects/<slug>/index.html for every project (with its own title, description and
 preview image for search engines and link previews) and removes pages for projects that
 are no longer listed. The page content itself is rendered in the browser by
-assets/js/project.js, so after editing site.json you only need to re-run this when you
-add, remove or rename a project.
+assets/js/project.js.
+
+It also stamps a short content hash onto the stylesheet and scripts of every page
+(site.css?v=1a2b3c4d5e) and writes an import map that sends every module import to the same
+stamped URL. GitHub Pages lets browsers reuse any file for 10 minutes. With the stamp, a
+changed file gets a new URL, so reloading a page always gets the CSS and JS that match it.
+The pages themselves are not stamped: another page opened in the last 10 minutes keeps its
+old version until it is reloaded too (or the 10 minutes pass).
+
+Re-run it before pushing whenever you change site.css or any file in assets/js, change a
+project's title, tagline, cover or slug (they are written into the project pages for search
+engines and link previews), or add or remove a project. Other site.json edits do not need it.
 """
+import hashlib
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -65,7 +77,52 @@ TEMPLATE = """<!doctype html>
 """
 
 
+def versions():
+    """Content hash of the stylesheet and of every script, keyed by path from the site root.
+    Line endings are normalised so a Windows checkout and GitHub give the same hash."""
+    files = ["assets/css/site.css"] + sorted(f"assets/js/{p.name}" for p in (ROOT / "assets" / "js").glob("*.js"))
+    return {f: hashlib.sha256((ROOT / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:10] for f in files}
+
+
+ASSET_REF = re.compile(r'((?:href|src)=")((?:\.\./)*)(assets/(?:css|js)/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]*)?"')
+IMPORT_MAP = re.compile(r'<script type="importmap">(.*?)</script>', re.S)
+STYLESHEET = re.compile(r'[ \t]*<link rel="stylesheet" href="[^"]*assets/css/site\.css[^"]*">\r?\n')
+
+
+def stamp(page, base, ver, name):
+    """Put ?v=<hash> on the page's stylesheet and script tags, and map every import of a site
+    module to that same stamped URL, so each module loads once, at its current version."""
+    page = ASSET_REF.sub(lambda m: f'{m[1]}{m[2]}{m[3]}?v={ver[m[3]]}"' if m[3] in ver else m[0], page)
+    nl = "\r\n" if "\r\n" in page else "\n"
+    found = IMPORT_MAP.search(page)
+    imports = json.loads(found[1])["imports"] if found else {}
+    imports = {k: v for k, v in imports.items() if "assets/js/" not in k}  # drop old stamps
+    prefix = base or "./"
+    for f, h in ver.items():
+        if f.endswith(".js"):
+            imports[prefix + f] = f"{prefix}{f}?v={h}"
+    lines = ("," + nl).join(f"    {json.dumps(k)}: {json.dumps(v)}" for k, v in imports.items())
+    tag = f'<script type="importmap">{{ "imports": {{{nl}{lines}{nl}  }} }}</script>'
+    if found:
+        return page[:found.start()] + tag + page[found.end():]
+    link = STYLESHEET.search(page)  # an import map must come before any module script
+    if not link:
+        raise SystemExit(f'{name}: no import map, and no <link rel="stylesheet" href=".../site.css"> line to put one after')
+    return page[:link.end()] + "  " + tag + nl + page[link.end():]
+
+
 def main():
+    ver = versions()
+    for path in sorted(ROOT.glob("*.html")):  # hand-written pages, stamped in place
+        name = path.name
+        with open(path, encoding="utf-8", newline="") as f:
+            old = f.read()
+        new = stamp(old, "", ver, name)
+        if new != old:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(new)
+            print(f"{name} (stamped)")
+
     site = json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8"))
     out = ROOT / "projects"
     out.mkdir(exist_ok=True)
@@ -81,6 +138,7 @@ def main():
             url=url,
             image=SITE_URL + p.get("cover", "assets/img/og.jpg"),
         )
+        page = stamp(page, "../../", ver, f"projects/{slug}/index.html")
         (out / slug).mkdir(exist_ok=True)
         (out / slug / "index.html").write_text(page, encoding="utf-8")
         print(f"projects/{slug}/index.html")
