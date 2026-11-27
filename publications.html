@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Publications &amp; Research · Amir Khazaei</title>
   <meta name="description" content="Papers, ongoing research and previous research by Amir Khazaei, PhD student at Texas A&M University.">
-  <meta name="theme-color" content="#000000">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
   <header class="page-head">
     <div class="wrap">
       <p class="kicker">Publications hub</p>
-      <h1>Research &amp;<br>publications.</h1>
+      <h1 data-dots>Research &amp; publications</h1>
       <p class="lead">Everything I'm working on and have worked on: papers, ongoing projects and previous research in digital twins, interactive systems and physical AI.</p>
     </div>
   </header>
@@ -52,6 +52,7 @@
   </div>
 </footer>
 
+<script type="module">import { dotify } from "./assets/js/dotmatrix.js"; dotify();</script>
 <script type="module" src="assets/js/pubs.js"></script>
 </body>
 </html>

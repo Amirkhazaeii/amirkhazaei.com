@@ -1,4 +1,5 @@
 // Renders projects/<slug>/index.html from data/site.json. The page only sets data-slug.
+import { dotify } from "./dotmatrix.js";
 import { loadSite, projectUrl, asset, esc, statusLabel, byRecent, navOnScroll, reveal, footer, pubRow, KIND_LABELS, STATUS_LABELS } from "./data.js";
 
 navOnScroll();
@@ -61,14 +62,14 @@ loadSite().then(async (site) => {
   const next = all[(all.indexOf(p) + 1) % all.length];
 
   app.innerHTML = `
-    <header class="p-hero" id="hero">
+    <div class="p-hero-wrap"><header class="p-hero" id="hero">
       ${p.scene ? "" : p.cover ? `<img class="p-hero-img" src="${esc(asset(p.heroImage || p.cover))}" alt="">` : ""}
       <div class="wrap">
         <p class="kicker">${esc(p.theme || "")}</p>
-        <h1>${esc(p.title)}</h1>
+        <h1 data-dots>${esc(p.title)}</h1>
         <p class="tagline">${esc(p.tagline || "")}</p>
       </div>
-    </header>
+    </header></div>
     <div class="wrap">
       <div class="p-facts">${facts.map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join("")}</div>
       <div class="p-intro">
@@ -85,6 +86,7 @@ loadSite().then(async (site) => {
   `;
   document.title = `${p.title} · Amir Khazaei`;
   footer(site);
+  dotify(app);
   reveal();
 
   app.querySelectorAll(".embed").forEach((box) => {

@@ -28,12 +28,12 @@ TEMPLATE = """<!doctype html>
   <meta property="og:type" content="article">
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{image}">
-  <meta name="theme-color" content="#000000">
-  <link rel="canonical" href="{url}">
+    <link rel="canonical" href="{url}">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <script type="importmap">{{ "imports": {{ "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" }} }}</script>
 </head>

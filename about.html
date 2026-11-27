@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About · Amir Khazaei</title>
   <meta name="description" content="Amir Khazaei is a PhD student in Visual Computing & Interactive Media at Texas A&M University.">
-  <meta name="theme-color" content="#000000">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
   <header class="page-head">
     <div class="wrap">
       <p class="kicker">About</p>
-      <h1>Amir Khazaei</h1>
+      <h1 data-dots>Amir Khazaei</h1>
       <p class="lead">PhD student in <strong>Visual Computing &amp; Interactive Media</strong> at <strong>Texas A&amp;M University</strong>.</p>
     </div>
   </header>
@@ -69,7 +69,8 @@
 
 <script type="module">
   import { navOnScroll, reveal, footer } from "./assets/js/data.js";
-  navOnScroll(); reveal(); footer();
+  import { dotify } from "./assets/js/dotmatrix.js";
+  navOnScroll(); dotify(); reveal(); footer();
 </script>
 </body>
 </html>

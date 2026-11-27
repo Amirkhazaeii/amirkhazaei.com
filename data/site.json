@@ -8,6 +8,12 @@
     "authorNames": [
       "Amir Hossein Khazaei",
       "Amir Khazaei"
+    ],
+    "program": "PhD, Visual Computing & Interactive Media",
+    "focus": [
+      "Digital twins",
+      "Interactive systems",
+      "Physical AI"
     ]
   },
   "projects": [
@@ -30,34 +36,36 @@
         "Numba",
         "Cesium for Unreal"
       ],
-      "summary": "Photogrammetric city meshes such as Google's Photorealistic 3D Tiles are frozen at one moment: the sun of capture day is painted into every texture. This project works out where that sun was <strong>from the mesh and texture alone</strong>, then removes its shadows so the city can be lit by any sun you choose.",
+      "summary": "Photorealistic 3D city scans such as Google's 3D Tiles are frozen at one moment: the sun of capture day is painted into every texture. This project finds that sun <strong>from the mesh and texture alone</strong>, removes its shadows using public aerial photos flown under other suns, and lets the engine's own sun light the city at any time of day.",
       "stats": [
         {
+          "value": "13 → 45%",
+          "label": "brightness of former shadows, as a share of sun-lit ground"
+        },
+        {
+          "value": "96%",
+          "label": "of shadowed ground is sun-lit in at least one public photo"
+        },
+        {
+          "value": "8.9×",
+          "label": "median measured shadow-to-sun gain"
+        },
+        {
           "value": "0.07°",
-          "label": "mean sun-direction error on clean synthetic cities"
-        },
-        {
-          "value": "< 0.5°",
-          "label": "error with up to 1 m of vertex noise"
-        },
-        {
-          "value": "~1,500",
-          "label": "candidate sun directions searched per tile"
-        },
-        {
-          "value": "~1 min",
-          "label": "per tile on a laptop CPU, no GPU needed"
+          "label": "mean sun-direction error on synthetic cities"
         }
       ],
       "sections": [
         {
-          "heading": "The problem",
+          "heading": "Watch the sun move",
+          "layout": "wide",
+          "google": true,
           "body": [
-            "Photorealistic 3D city scans are now everywhere in simulation, games and digital twins. Their textures are photographs, so every building carries the shadow it cast on capture day.",
-            "Put a new sun in the scene and you get two sets of shadows that disagree. Try it in the scene above: switch between <strong>Baked</strong> and <strong>Unbaked</strong> while the sun moves."
+            "The Texas A&amp;M Academic Plaza in Unreal Engine while the engine's sun moves through a June day. On the left, Google's original: the shadows painted into the texture never move, and they fight the engine's real shadows. On the right, the unbaked result: the painted shadows are gone, so the only shadows are the engine's own, and they follow the sun."
           ],
-          "image": "assets/img/unbaking-the-sun/validation.jpg",
-          "caption": "Baked aerial texture (left), ground-truth cast shadow (centre), and the shadow predicted from the recovered sun at 135.0°, 48.0° (right)."
+          "video": "assets/img/unbaking-the-sun/sun-sweep.mp4",
+          "poster": "assets/img/unbaking-the-sun/sun-sweep-poster.jpg",
+          "caption": "Left: Google's original. Right: unbaked. Same moving sun. Imagery: Google Photorealistic 3D Tiles (© Google), shown as a research comparison."
         },
         {
           "heading": "Finding the sun",
@@ -67,6 +75,33 @@
           ],
           "image": "assets/img/unbaking-the-sun/scoremap.jpg",
           "caption": "Search score over every candidate azimuth and elevation. The edge test gives a sharp peak at the true sun."
+        },
+        {
+          "heading": "Proving it on synthetic cities",
+          "body": [
+            "Photorealistic 3D city scans are now everywhere in simulation, games and digital twins. Their textures are photographs, so every building carries the shadow it cast on capture day.",
+            "Put a new sun in the scene and you get two sets of shadows that disagree. Try it in the scene above: switch between <strong>Baked</strong> and <strong>Unbaked</strong> while the sun moves."
+          ],
+          "image": "assets/img/unbaking-the-sun/validation.jpg",
+          "caption": "Baked aerial texture (left), ground-truth cast shadow (centre), and the shadow predicted from the recovered sun at 135.0°, 48.0° (right)."
+        },
+        {
+          "heading": "New measurements from public photos",
+          "body": [
+            "A shadowed pixel has lost information, so brightening it is not enough. The fix is new measurements: six public orthophotos from 2014 to 2022, from USDA NAIP and Texas state imagery, each flown under a different sun.",
+            "<strong>96%</strong> of the ground that is shadowed in Google's texture is sun-lit in at least one of them. Each photo is registered to the mesh, its sun is fitted, and the real shadow-to-sun gain is measured per region; the median is <strong>8.9×</strong>. Colour comes from a guided colour transfer, and Google's fine detail is kept."
+          ]
+        },
+        {
+          "heading": "Results on the real plaza",
+          "google": true,
+          "body": [
+            "On a 120-metre box of the plaza, former shadows went from <strong>13% to 45%</strong> of the sun-lit brightness, and 32% now count as fully fixed. Colour error dropped from 9.8 to 8.0, where sun-lit ground itself scores 2.1, so there is still a gap.",
+            "Walls, roofs and tree crowns still use the older method, because the photos only see the ground. Next: a small conditioned network trained on photo-filled pairs, lidar tree crowns, and a human study."
+          ],
+          "video": "assets/img/unbaking-the-sun/orbit.mp4",
+          "poster": "assets/img/unbaking-the-sun/orbit-poster.jpg",
+          "caption": "An orbit around the unbaked plaza under an afternoon sun. Imagery: Google Photorealistic 3D Tiles (© Google), shown as a research comparison."
         },
         {
           "heading": "Removing the shadows",
@@ -87,7 +122,8 @@
           "caption": "Aerial render of a synthetic city with the geometric cast-shadow mask in red."
         }
       ],
-      "links": []
+      "links": [],
+      "updated": "2026-11-19"
     },
     {
       "slug": "cold-rolling-digital-twin",
@@ -195,7 +231,8 @@
           "caption": "Real view of the mill's operator side. The yellow chock hides the roll bite, so the live gap map reads best in the white view and on the board."
         }
       ],
-      "links": []
+      "links": [],
+      "updated": "2026-10-14"
     },
     {
       "slug": "yosemite-digital-twin",
@@ -297,7 +334,8 @@
           "caption": "Rockfall hazard over the east end of Yosemite Valley: cliffs steeper than 55° and the ground that falling blocks can reach."
         }
       ],
-      "links": []
+      "links": [],
+      "updated": "2026-11-23"
     },
     {
       "slug": "phytoplankton-swarm",
@@ -404,7 +442,8 @@
           "label": "Mouse-only version",
           "url": "installations/phytoplankton-swarm/?nocamera"
         }
-      ]
+      ],
+      "updated": "2026-11-26"
     }
   ],
   "publications": [

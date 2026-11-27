@@ -25,8 +25,26 @@ export function footer(site) {
   if (el) el.textContent = new Date().getFullYear();
 }
 
+// Light / dark theme. The page head sets data-theme before first paint (see THEME_BOOT);
+// this adds the toggle to the nav and announces changes so canvases can recolour.
+export function themeToggle() {
+  const ul = document.querySelector(".nav ul");
+  if (!ul || ul.querySelector(".theme-toggle")) return;
+  const li = document.createElement("li");
+  li.innerHTML = `<button class="theme-toggle" type="button" aria-label="Switch light and dark"><span></span></button>`;
+  ul.appendChild(li);
+  li.querySelector("button").addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch { /* private mode */ }
+    document.dispatchEvent(new Event("themechange"));
+  });
+}
+
 // Navigation bar turns solid once the page scrolls.
 export function navOnScroll() {
+  themeToggle();
   const nav = document.querySelector(".nav");
   if (!nav || nav.classList.contains("always")) return;
   const set = () => nav.classList.toggle("solid", window.scrollY > 40);
