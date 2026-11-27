@@ -1,5 +1,5 @@
 // Publications hub: papers from site.publications plus every project, grouped and filterable.
-import { loadSite, esc, navOnScroll, reveal, footer, pubRow, researchItems } from "./data.js";
+import { loadSite, esc, navOnScroll, reveal, footer, pubRow, researchItems, paintHues } from "./data.js";
 
 navOnScroll();
 
@@ -46,5 +46,6 @@ loadSite().then((site) => {
   document.getElementById("search").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); apply(); });
   apply();
   footer(site);
+  paintHues();
   reveal();
 });

@@ -1,12 +1,14 @@
 // Home page: a floating circle packing of point clouds, drawn as one Three.js Points cloud.
 // Each project is a swarm of light points that stipples its cover image: more points where
 // the image is bright. The points swarm in, circle their places,
-// ripple when a slow gust crosses the screen, part around the cursor (glowing red for a
-// moment) and flow back. Hovering a bubble fills it with every point in the image's own
+// ripple when a slow gust crosses the screen, part around the cursor (lighting up in the
+// accent palette for a moment) and flow back. Hovering a bubble fills it with every point in the image's own
 // colours. The most recently active project is the biggest bubble and each older one is a
-// step smaller. A few empty rings fill out the packing, and faint dust drifts behind it all.
+// step smaller. Each project has its own colour from the accent palette (its outline, label
+// dot and index dot), and all of them drift slowly along the palette together. A few empty rings fill out the packing, and faint dust drifts behind it all.
 import * as THREE from "three";
 import { projectUrl, asset, esc, statusLabel } from "./data.js";
+import { RGB, paletteAt, css, clock, projectHue, sweepHue } from "./palette.js";
 
 const MAX = 24;                 // bubbles the shader can address; must match the arrays below
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -15,18 +17,31 @@ const TONE = 256;               // cover images are sampled on a 256 x 256 grid
 const vert = /* glsl */ `
   uniform vec4 bubbles[${MAX}];   // x, y, radius (CSS px, y down), point spacing in unit-disc coords
   uniform vec4 state[${MAX}];     // hover, appear, dim, spin direction
+  uniform vec4 tint[${MAX}];      // the bubble's palette colour (rgb) and its palette position
+  uniform vec3 pal[7];            // the accent palette, green round to pink
+  uniform float hue;              // palette position of the shared clock
   uniform vec2 view;
   uniform vec2 mouse;
   uniform float time, dpr, motion, intro;
-  uniform vec3 ink, red, line, dust;
+  uniform vec3 ink, line, dust;
   attribute vec4 aSeed;
   attribute vec3 aColor;
   attribute vec2 aInfo;           // bubble index, kind (0 image, 1 outline, 2 empty ring, 3 dust)
   varying vec4 vCol;
   varying float vSize;
 
+  // colour at palette position u, sweeping there and back (0 green, 1 pink, 2 green)
+  vec3 palAt(float u) {
+    float v = mod(u, 2.0);
+    if (v > 1.0) v = 2.0 - v;
+    float x = v * 6.0;
+    int i = int(min(floor(x), 5.0));
+    return mix(pal[i], pal[i + 1], x - float(i));
+  }
+
   void main() {
     float t = time * motion;
+    vec3 wake = palAt(hue + (aSeed.y - 0.5) * 0.4);   // the colour this point shows when the cursor stirs it
     int kind = int(aInfo.y + 0.5);
     vec2 p; vec3 col; float size; float alpha; float hov = 0.0;
     // a slow gust sweeps diagonally across the screen every ten seconds
@@ -43,6 +58,9 @@ const vert = /* glsl */ `
       int i = int(aInfo.x + 0.5);
       vec4 b = bubbles[i];
       vec4 s = state[i];
+      vec4 tn = tint[i];
+      // points of a project bubble light up in colours close to the bubble's own
+      if (kind != 2) wake = palAt(tn.w + (aSeed.y - 0.5) * 0.35);
       hov = s.x;
       float dim = s.z;
       // each point joins the bubble at its own moment, so the swarm condenses gradually
@@ -75,19 +93,19 @@ const vert = /* glsl */ `
         vec2 home = b.xy + vec2(cos(th), sin(th)) * rr;
         vec2 scatter = b.xy + vec2(cos(th + 1.6), sin(th + 1.6)) * rr * (1.6 + aSeed.y);
         p = mix(scatter, home, a);
-        col = kind == 1 ? mix(line, red, hov) : line;
+        col = kind == 1 ? mix(line, tn.rgb, 0.3 + 0.7 * hov) : line;
         size = kind == 1 ? 1.5 + hov * 0.7 : 1.2 + aSeed.w * 0.8;
         alpha = a * mix(1.0, 0.3, dim);
       }
     }
 
-    // the cursor parts the swarm; the points it pushes glow red for a moment
+    // the cursor parts the swarm; the points it pushes light up for a moment
     vec2 dm = p - mouse;
     float dist = length(dm);
     float f = exp(-(dist * dist) / 5200.0) * motion;
     float push = kind == 0 ? mix(20.0, 6.0, hov) : 20.0;
     p += dm / max(dist, 0.001) * f * push;
-    col = mix(col, red, f * (1.0 - hov) * 0.95);
+    col = mix(col, wake, f * (1.0 - hov) * 0.95);
     if (kind == 3) alpha = max(alpha * 0.85, f * intro);
 
     vSize = size * dpr;
@@ -221,21 +239,23 @@ export async function initHome(site, index) {
 
   const bU = Array.from({ length: MAX }, () => new THREE.Vector4());
   const sU = Array.from({ length: MAX }, () => new THREE.Vector4());
+  const tU = Array.from({ length: MAX }, () => new THREE.Vector4());
   const mat = new THREE.ShaderMaterial({
     vertexShader: vert,
     fragmentShader: frag,
     uniforms: {
-      bubbles: { value: bU }, state: { value: sU },
+      bubbles: { value: bU }, state: { value: sU }, tint: { value: tU },
+      pal: { value: RGB.map((c) => new THREE.Vector3(...c)) }, hue: { value: 0 },
       view: { value: new THREE.Vector2(1, 1) }, mouse: { value: new THREE.Vector2(-1e4, -1e4) },
       time: { value: 0 }, dpr: { value: 1 }, motion: { value: REDUCED ? 0 : 1 }, intro: { value: 0 },
-      ink: { value: new THREE.Vector3() }, red: { value: new THREE.Vector3() },
+      ink: { value: new THREE.Vector3() },
       line: { value: new THREE.Vector3() }, dust: { value: new THREE.Vector3() },
     },
     transparent: true, depthTest: false, depthWrite: false,
   });
   {
     const u = mat.uniforms;
-    u.ink.value.copy(cssVec("--ink")); u.red.value.copy(cssVec("--red"));
+    u.ink.value.copy(cssVec("--ink"));
     u.line.value.copy(cssVec("--line-2")); u.dust.value.copy(cssVec("--dot"));
   }
 
@@ -311,6 +331,8 @@ export async function initHome(site, index) {
     if (!card) return;
     if (b) {
       const p = b.project;
+      // colour first, so the new status dot is born in the project's colour
+      card.style.setProperty("--pc", css(paletteAt(projectHue(b.rank))));
       card.querySelector(".meta").innerHTML = `<span>${esc(p.theme || "")}</span><span class="status ${p.status === "ongoing" ? "ongoing" : ""}">${esc(statusLabel(p))}</span>`;
       card.querySelector("h3").textContent = p.title;
       card.querySelector("p").textContent = p.tagline || "";
@@ -383,9 +405,22 @@ export async function initHome(site, index) {
     }
   }
 
+  let frameNo = 0;
   function draw(t) {
+    const now = clock();
+    // label, index and hover-card colours only need refreshing a few times a second
+    const recolour = frameNo++ % 6 === 0;
     bubbles.forEach((b, n) => {
       if (n >= MAX) return;
+      if (b.kind === 0) {
+        const u = projectHue(b.rank, now), c = paletteAt(u);
+        tU[n].set(c[0], c[1], c[2], u);
+        if (recolour) {
+          const col = css(c);
+          b.label.style.setProperty("--pc", col);
+          if (b === hovered && card) card.style.setProperty("--pc", col);
+        }
+      }
       b.appear = Math.min(1, Math.max(0, (t - b.delay) / 1.7));
       bU[n].set(b.x, b.y, b.r, b.su || 0);
       sU[n].set(b.hover, b.appear, b.dim, b.dir);
@@ -397,6 +432,7 @@ export async function initHome(site, index) {
     });
     const u = mat.uniforms;
     u.time.value = t;
+    u.hue.value = sweepHue(now);
     u.intro.value = Math.min(1, t / 1.5);
     u.mouse.value.set(mouse.x, mouse.y);
     renderer.render(scene, camera);

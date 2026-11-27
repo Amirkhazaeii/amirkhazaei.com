@@ -1,3 +1,5 @@
+import { paletteAt, css, clock, projectHue, sweepHue } from "./palette.js";
+
 // Shared helpers: load data/site.json and build URLs relative to the current page.
 // Pages set <html data-base="">, or data-base="../../" for projects/<slug>/index.html.
 export const BASE = document.documentElement.dataset.base || "";
@@ -25,8 +27,42 @@ export function footer(site) {
   if (el) el.textContent = new Date().getFullYear();
 }
 
+// Recency rank of a project (0 = most recently updated): it sets the bubble size on the home
+// page and the project's colour everywhere.
+export const recencyRank = (site, slug) =>
+  site.projects.slice().sort((a, b) => (b.updated || "").localeCompare(a.updated || "")).findIndex((p) => p.slug === slug);
+
+// Accent colours. --accent and its two close neighbours --accent-2 and --accent-3 drift slowly
+// with the wall clock, so the colour carries on smoothly from page to page. A project page
+// passes its own hue function so its accent is that project's bubble colour on the home page.
+// Anything tagged data-hue-rank="<rank>" gets that project's colour as --pc. Everything is
+// refreshed once a second; the CSS transitions blend the steps.
+let accentHue = sweepHue, accentTimer = 0;
+export function paintHues(root = document) {
+  const t = clock();
+  root.querySelectorAll("[data-hue-rank]").forEach((el) => {
+    el.style.setProperty("--pc", css(paletteAt(projectHue(+el.dataset.hueRank, t))));
+  });
+}
+export function accentDrift(hue) {
+  if (hue) accentHue = hue;
+  const root = document.documentElement.style;
+  const set = () => {
+    const u = accentHue(clock());
+    root.setProperty("--accent", css(paletteAt(u)));
+    root.setProperty("--accent-2", css(paletteAt(u + 0.06)));
+    root.setProperty("--accent-3", css(paletteAt(u - 0.06)));
+    paintHues();
+  };
+  set();
+  if (!accentTimer) accentTimer = setInterval(set, 1000);
+}
+// Where the page accent sits in the palette right now (the title swarm uses it).
+export const accentNow = () => accentHue(clock());
+
 // Navigation bar turns solid once the page scrolls.
 export function navOnScroll() {
+  accentDrift();
   const nav = document.querySelector(".nav");
   if (!nav || nav.classList.contains("always")) return;
   const set = () => nav.classList.toggle("solid", window.scrollY > 40);
@@ -53,7 +89,8 @@ export function pubRow(item, site) {
   let authors = esc(item.authors || "");
   const me = (site.profile.authorNames || [site.profile.name]).find((n) => authors.includes(esc(n)));
   if (me) authors = authors.replace(esc(me), `<b>${esc(me)}</b>`);
-  return `<li class="pub" data-kind="${esc(item.kind)}" data-status="${esc(item.status)}" data-theme="${esc(item.theme || (proj && proj.theme) || "")}">
+  const rank = proj ? recencyRank(site, proj.slug) : -1;
+  return `<li class="pub" data-kind="${esc(item.kind)}" data-status="${esc(item.status)}" data-theme="${esc(item.theme || (proj && proj.theme) || "")}"${rank >= 0 ? ` data-hue-rank="${rank}"` : ""}>
     <a class="pthumb" href="${esc(titleLink || "#")}" tabindex="-1" aria-hidden="true">${thumb ? `<img src="${esc(asset(thumb))}" alt="" loading="lazy">` : ""}</a>
     <div>
       <p class="ptitle">${titleLink ? `<a href="${esc(titleLink)}">${esc(item.title)}</a>` : esc(item.title)}</p>

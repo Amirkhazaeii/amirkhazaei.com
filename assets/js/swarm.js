@@ -2,7 +2,10 @@
 // Each [data-swarm] element keeps its real text (for screen readers, search and copy) in a
 // transparent span. A canvas on top samples the same letters into points. The points swarm
 // in when the page opens, keep circling their places, ripple when a slow gust passes, part
-// around the cursor (glowing red for a moment) and flow back.
+// around the cursor (lighting up in the accent palette for a moment) and flow back.
+import { PALETTE, fold } from "./palette.js";
+import { accentNow } from "./data.js";
+
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
 const STRIDE = 10; // hx, hy, x, y, vx, vy, seed, seed2, heat, delay
@@ -152,20 +155,28 @@ function draw(el) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   ctx.clearRect(0, 0, S.cw, S.ch);
-  const cs = getComputedStyle(el);
-  const ink = cs.color;
-  const red = cs.getPropertyValue("--red").trim() || "#d71921";
+  const ink = getComputedStyle(el).color;
   const P = S.P, r0 = S.step * 0.3;
-  for (let pass = 0; pass < 2; pass++) {
+  // pass 0 draws the calm points in ink; passes 1..7 draw the points the cursor stirred, in
+  // palette colours close to the page accent (so the trail drifts along with it)
+  const base = accentNow(), last = PALETTE.length - 1;
+  for (let pass = 0; pass <= PALETTE.length; pass++) {
     ctx.beginPath();
+    let any = false;
     for (let i = 0; i < S.n; i++) {
       const o = i * STRIDE;
-      if ((P[o + 8] > 0.3) !== (pass === 1)) continue;
+      let slot = 0;
+      if (P[o + 8] > 0.3) {
+        slot = 1 + Math.round(fold(base + (P[o + 6] - 0.5) * 0.35) * last);
+      }
+      if (slot !== pass) continue;
       const x = P[o + 2], y = P[o + 3], r = r0 * (0.75 + P[o + 7] * 0.6);
       ctx.moveTo(x + r, y);
       ctx.arc(x, y, r, 0, TAU);
+      any = true;
     }
-    ctx.fillStyle = pass ? red : ink;
+    if (!any) continue;
+    ctx.fillStyle = pass ? PALETTE[pass - 1] : ink;
     ctx.fill();
   }
 }

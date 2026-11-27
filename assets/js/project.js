@@ -1,6 +1,7 @@
 // Renders projects/<slug>/index.html from data/site.json. The page only sets data-slug.
 import { swarmify } from "./swarm.js";
-import { loadSite, projectUrl, asset, esc, statusLabel, byRecent, navOnScroll, reveal, footer, pubRow, KIND_LABELS, STATUS_LABELS } from "./data.js";
+import { loadSite, projectUrl, asset, esc, statusLabel, byRecent, navOnScroll, reveal, footer, pubRow, accentDrift, paintHues, recencyRank, KIND_LABELS, STATUS_LABELS } from "./data.js";
+import { projectHue } from "./palette.js";
 
 navOnScroll();
 
@@ -22,6 +23,10 @@ loadSite().then(async (site) => {
   const p = all.find((x) => x.slug === slug);
   const app = document.getElementById("app");
   if (!p) { app.innerHTML = `<div class="wrap page-head"><h1>Not found</h1><p class="lead"><a href="../../">Back to all projects</a></p></div>`; return; }
+  // same recency rank as on the home page, so the accent is this project's bubble colour
+  const rank = recencyRank(site, p.slug);
+  document.documentElement.dataset.hueRank = rank;   // --pc on the page = this project's colour
+  accentDrift((t) => projectHue(rank, t));
 
   const facts = [
     ["Status", `<span class="status ${p.status === "ongoing" ? "ongoing" : ""}">${esc(statusLabel(p))}</span>`],
@@ -86,6 +91,7 @@ loadSite().then(async (site) => {
   `;
   document.title = `${p.title} · Amir Khazaei`;
   footer(site);
+  paintHues();
   swarmify(app);
   reveal();
 
