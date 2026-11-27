@@ -23,7 +23,7 @@
   /* accent for text on black: lifted towards white so even blue and indigo stay readable */
   --accent-text: color-mix(in srgb, var(--accent) 62%, #fff);
   --on-ink: #000000;
-  --sans: "Roboto Flex", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Roboto Flex", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Roboto Mono", ui-monospace, "SF Mono", Consolas, monospace;
   --max: 1280px;
   --nav-h: 64px;
@@ -75,6 +75,10 @@ p a:hover, .prose a:hover { color: var(--accent-text); }
 .swarm.ready .swarm-text { color: transparent; }
 .swarm-text { display: block; }
 
+/* ---------- the name: plain Roboto Bold, no particles ---------- */
+.name-mark, .brand { font-family: "Roboto", var(--sans); font-weight: 700; font-variation-settings: normal; }
+.name-mark { letter-spacing: -0.01em; }
+
 /* ---------- nav ---------- */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 30; height: var(--nav-h);
@@ -88,9 +92,8 @@ p a:hover, .prose a:hover { color: var(--accent-text); }
   border-bottom-color: var(--line);
 }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.brand { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.brand::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); transition: var(--drift); }
-.nav ul { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.brand { font-size: 17px; letter-spacing: -0.005em; color: var(--ink); white-space: nowrap; }
+.nav ul { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0 0 0 auto; padding: 0; }
 .nav ul a {
   font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--ink-2); padding: 8px 14px; border-radius: 999px; transition: color .2s, background .2s;

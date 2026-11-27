@@ -4,7 +4,7 @@ Personal research site. Static HTML + Three.js, no build step, hosted on GitHub 
 Design after Nothing: black and white with slowly drifting accents from Apple's dark-mode
 palette (green round to pink; each project has its own colour, see assets/js/palette.js),
 Roboto Flex + Roboto Mono, dark theme only.
-Display headings and the home bubbles are swarming point clouds.
+The name is plain Roboto Bold. Project and Publications titles and the home bubbles are swarming point clouds.
 
 ```
 index.html               home, one screen: name on top, circle packing of point-cloud bubbles below (assets/js/packing.js)

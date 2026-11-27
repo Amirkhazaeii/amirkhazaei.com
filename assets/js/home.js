@@ -1,9 +1,7 @@
 import { initHome } from "./packing.js";
-import { swarmify } from "./swarm.js";
 import { loadSite, projectUrl, esc, navOnScroll, paintHues } from "./data.js";
 
 navOnScroll();
-swarmify();
 
 loadSite().then((site) => {
   // most recent first, the same order that sets the bubble sizes
