@@ -57,17 +57,6 @@
       ],
       "sections": [
         {
-          "heading": "Watch the sun move",
-          "layout": "wide",
-          "google": true,
-          "body": [
-            "The Texas A&amp;M Academic Plaza in Unreal Engine while the engine's sun moves through a June day. On the left, Google's original: the shadows painted into the texture never move, and they fight the engine's real shadows. On the right, the unbaked result: the painted shadows are gone, so the only shadows are the engine's own, and they follow the sun."
-          ],
-          "video": "assets/img/unbaking-the-sun/sun-sweep.mp4",
-          "poster": "assets/img/unbaking-the-sun/sun-sweep-poster.jpg",
-          "caption": "Left: Google's original. Right: unbaked. Same moving sun. Imagery: Google Photorealistic 3D Tiles (© Google), shown as a research comparison."
-        },
-        {
           "heading": "Finding the sun",
           "body": [
             "For every texel of every texture atlas, the pipeline rasterises its 3D position and surface normal. For each candidate sun direction it ray-casts the whole scene to find which texels would be in shadow, then scores how well that explains the texture.",
@@ -94,14 +83,10 @@
         },
         {
           "heading": "Results on the real plaza",
-          "google": true,
           "body": [
             "On a 120-metre box of the plaza, former shadows went from <strong>13% to 45%</strong> of the sun-lit brightness, and 32% now count as fully fixed. Colour error dropped from 9.8 to 8.0, where sun-lit ground itself scores 2.1, so there is still a gap.",
             "Walls, roofs and tree crowns still use the older method, because the photos only see the ground. Next: a small conditioned network trained on photo-filled pairs, lidar tree crowns, and a human study."
-          ],
-          "video": "assets/img/unbaking-the-sun/orbit.mp4",
-          "poster": "assets/img/unbaking-the-sun/orbit-poster.jpg",
-          "caption": "An orbit around the unbaked plaza under an afternoon sun. Imagery: Google Photorealistic 3D Tiles (© Google), shown as a research comparison."
+          ]
         },
         {
           "heading": "Removing the shadows",
