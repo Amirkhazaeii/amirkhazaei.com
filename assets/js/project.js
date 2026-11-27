@@ -1,5 +1,5 @@
 // Renders projects/<slug>/index.html from data/site.json. The page only sets data-slug.
-import { dotify } from "./dotmatrix.js";
+import { swarmify } from "./swarm.js";
 import { loadSite, projectUrl, asset, esc, statusLabel, byRecent, navOnScroll, reveal, footer, pubRow, KIND_LABELS, STATUS_LABELS } from "./data.js";
 
 navOnScroll();
@@ -66,7 +66,7 @@ loadSite().then(async (site) => {
       ${p.scene ? "" : p.cover ? `<img class="p-hero-img" src="${esc(asset(p.heroImage || p.cover))}" alt="">` : ""}
       <div class="wrap">
         <p class="kicker">${esc(p.theme || "")}</p>
-        <h1 data-dots>${esc(p.title)}</h1>
+        <h1 data-swarm>${esc(p.title)}</h1>
         <p class="tagline">${esc(p.tagline || "")}</p>
       </div>
     </header></div>
@@ -86,7 +86,7 @@ loadSite().then(async (site) => {
   `;
   document.title = `${p.title} · Amir Khazaei`;
   footer(site);
-  dotify(app);
+  swarmify(app);
   reveal();
 
   app.querySelectorAll(".embed").forEach((box) => {

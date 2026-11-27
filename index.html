@@ -11,20 +11,18 @@
   <meta property="og:url" content="https://amirkhazaei.com/">
   <meta property="og:image" content="https://amirkhazaei.com/assets/img/og.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
-<body>
+<body class="home">
 
 <nav class="nav" aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="./">Amir Khazaei</a>
+    <a class="brand" href="./" aria-current="page"><span class="sr-only">Amir Khazaei, home</span></a>
     <ul>
-      <li class="opt"><a href="#research">Research</a></li>
       <li><a href="publications.html">Publications</a></li>
       <li><a href="about.html">About</a></li>
     </ul>
@@ -40,83 +38,21 @@
       <h3></h3>
       <p></p>
     </aside>
-    <div class="home-intro">
+    <div class="home-head">
       <div class="wrap">
-        <div>
-          <p class="kicker">PhD Student · Texas A&amp;M University</p>
-          <h1 class="home-name" data-dots>Amir Khazaei</h1>
-          <p class="home-sub"><strong>Visual Computing &amp; Interactive Media.</strong> Digital twins, interactive systems and physical AI.</p>
-        </div>
-        <div class="legend">
-          <div class="sizes" aria-hidden="true"><i style="width:28px;height:28px"></i><i style="width:20px;height:20px"></i><i style="width:13px;height:13px"></i></div>
-          <span>Size = how recent</span>
-          <div class="filters" role="group" aria-label="Filter projects by theme"></div>
-        </div>
+        <p class="kicker">PhD Student · Texas A&amp;M University</p>
+        <h1 class="home-name" data-swarm>Amir Khazaei</h1>
+        <p class="home-sub"><strong>Visual Computing &amp; Interactive Media.</strong> Digital twins, interactive systems and physical AI.</p>
       </div>
     </div>
+    <nav class="home-foot" aria-label="Projects">
+      <div class="wrap">
+        <div class="legend"><span>Projects</span><span class="sizes" aria-hidden="true"><i></i><i></i><i></i></span><span>Size = how recent</span></div>
+        <ol class="home-index" id="index"></ol>
+      </div>
+    </nav>
   </header>
-
-  <section class="section" id="focus">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div>
-          <p class="kicker">Research focus</p>
-          <h2 class="h2">Making virtual worlds<br>behave like real ones.</h2>
-        </div>
-      </div>
-      <div class="focus reveal">
-        <div>
-          <span class="n">[01]</span>
-          <h3>Digital twins</h3>
-          <p>Physically faithful replicas of real places and machines, from national parks and campuses to industrial plants.</p>
-        </div>
-        <div>
-          <span class="n">[02]</span>
-          <h3>Interactive systems</h3>
-          <p>Real-time tools and installations that let people explore, question and change complex environments and data.</p>
-        </div>
-        <div>
-          <span class="n">[03]</span>
-          <h3>Physical AI</h3>
-          <p>Simulation-grounded robots and perception, trained and tested in worlds that obey physics.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="research">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div>
-          <p class="kicker">Research</p>
-          <h2 class="h2">Projects</h2>
-        </div>
-        <a class="link-arrow" href="publications.html">All research and publications</a>
-      </div>
-      <ul class="plist reveal" id="cards"></ul>
-    </div>
-  </section>
-
-  <section class="section" id="latest-section">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div>
-          <p class="kicker">Publications hub</p>
-          <h2 class="h2">Latest</h2>
-        </div>
-        <a class="link-arrow" href="publications.html">See everything</a>
-      </div>
-      <ul class="pubs reveal" id="latest"></ul>
-    </div>
-  </section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span>© <span class="year">2026</span> Amir Khazaei · Texas A&amp;M University</span>
-    <span class="links"><a href="publications.html">Publications</a><a href="about.html">About</a><a href="https://github.com/Amirkhazaeii">GitHub</a></span>
-  </div>
-</footer>
 
 <script type="module" src="assets/js/home.js"></script>
 </body>
