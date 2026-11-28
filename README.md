@@ -17,7 +17,7 @@ assets/js/scenes.js      Three.js hero scenes: sun | terrain | rollers | plankto
 assets/js/swarm.js       point-cloud rendering for any heading with data-swarm
 assets/js/palette.js     accent palette, shared colour clock and per-project colours
 assets/img/<slug>/       images and videos for each project (cover.jpg fills its home bubble)
-installations/           live web builds of interactive pieces (Phytoplankton — Swarm)
+installations/           live web builds of interactive pieces (Invisible Forest)
 ```
 
 ## Add a project

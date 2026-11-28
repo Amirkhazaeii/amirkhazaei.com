@@ -364,18 +364,18 @@
       "updated": "2026-11-23"
     },
     {
-      "slug": "phytoplankton-swarm",
-      "title": "Phytoplankton — Swarm",
-      "short": "Phytoplankton",
-      "tagline": "An interactive installation: hundreds of luminous plankton that come apart in your hands, and a pinch that brings one up close.",
+      "slug": "invisible-forest",
+      "title": "Invisible Forest: Life in Small Scale",
+      "short": "Invisible Forest",
+      "tagline": "An interactive installation of glowing phytoplankton that come apart as a hand reaches in.",
       "theme": "Interactive systems",
-      "status": "ongoing",
+      "status": "completed",
       "year": 2026,
-      "period": "Oct 2026",
+      "period": "2026",
       "weight": 1.15,
       "scene": "plankton",
-      "cover": "assets/img/phytoplankton-swarm/cover.jpg",
-      "heroImage": "assets/img/phytoplankton-swarm/swarm.jpg",
+      "cover": "assets/img/invisible-forest/cover.jpg",
+      "heroImage": "assets/img/invisible-forest/hero.jpg",
       "tags": [
         "WebGL2",
         "Three.js",
@@ -383,13 +383,14 @@
         "MediaPipe hand tracking",
         "Procedural morphology",
         "Generative sound",
+        "Projection mapping",
         "Installation"
       ],
-      "summary": "Hundreds of phytoplankton drift through a volume of dark water, each drawn from thousands of points of light. Raise a hand toward the camera and the plankton nearest it <strong>unravel into flowing pigment</strong>; the closer the hand, the wider and deeper the dissolve. <strong>Pinch one</strong> and the camera glides in to tell its story.",
+      "summary": "Phytoplankton make about half of the oxygen produced on Earth, yet most people never see them. This project began with <strong>water samples from three sites along the Antarctic Peninsula</strong>. In the installation, hundreds of modeled plankton drift as clouds of light. Raise a hand toward the camera and the plankton nearest it <strong>unravel into flowing pigment</strong>; step back and they heal. <strong>Pinch one</strong> and the camera glides in to tell its story. The piece was shown at the Stage Showcase at Texas A&amp;M University on 19–20 November 2026.",
       "stats": [
         {
           "value": "320",
-          "label": "plankton in the water by default, up to 600"
+          "label": "plankton in the water by default on a 16:9 screen, up to 600"
         },
         {
           "value": "1.3 M",
@@ -397,64 +398,82 @@
         },
         {
           "value": "20",
-          "label": "species, each grown in 4 procedural variants"
+          "label": "species in five groups, each grown in 4 procedural variants"
         },
         {
-          "value": "4",
-          "label": "hands tracked at once from a single webcam"
+          "value": "3",
+          "label": "sites along the Antarctic Peninsula where the water samples were collected"
         }
       ],
       "sections": [
         {
+          "heading": "A forest too small to see",
+          "body": [
+            "Phytoplankton are microscopic algae and cyanobacteria that drift in the sunlit surface of the ocean. Around the Antarctic Peninsula they bloom in one of the most productive, and most climate-sensitive, ecosystems on Earth.",
+            "The project began there, with water samples from three sites along the peninsula. With scientists from FjordPhyto at UC San Diego, the specimens were scanned and labeled. They joined an archive gathered in earlier years by other students and researchers."
+          ]
+        },
+        {
+          "heading": "Twenty species, five groups",
+          "layout": "wide",
+          "body": [
+            "The plankton on the wall are not the scans. They are twenty species from oceans and lakes worldwide, modeled in 3D: eleven diatoms, four dinoflagellates, two coccolithophores, two green algae and a cyanobacterium. Among them are the bioluminescent <em>Pyrocystis</em> and the red-tide alga <em>Karenia brevis</em>. Most do not live in Antarctic waters, three live in fresh water, and the models are not to scale.",
+            "Each species is grown procedurally in four variants, which makes 80 forms. Every plankton is a point cloud, 4,096 points by default, with a material per point: cell wall, rim or chloroplast. The look borrows from dark-field and fluorescence microscopy, where glass seen edge-on glows and chloroplasts carry their own colour."
+          ],
+          "image": "assets/img/invisible-forest/species.jpg",
+          "caption": "The twenty modeled species, each labeled with its group."
+        },
+        {
           "heading": "Reach into the water",
           "body": [
-            "The piece watches visitors through a webcam. MediaPipe hand tracking finds up to four hands, and the size of each palm in the frame tells how close it is to the wall.",
-            "As a hand approaches, the plankton nearest it come apart in organic patches, from the outside in, and drift away as coloured pigment. Pull back and the particles find their way home. A plankton that dissolved completely re-forms as <strong>a different species</strong>, always the one the swarm has least of, so the crowd stays diverse."
+            "MediaPipe hand tracking finds up to four hands in a webcam image. The size of each palm tells how close it is to the camera.",
+            "The plankton nearest a hand come apart in organic patches, from the outside in, and drift away as coloured pigment. The closer the hand, the wider and deeper the dissolve. Pull back and the particles find their way home. A plankton that dissolved completely re-forms as <strong>a different species</strong>, always the one the swarm has least of. All 80 forms live in one GPU texture, so the switch is a single write while the particles are airborne.",
+            "The water sounds too. Glassy voices, pitched by species, swell as a hand nears, and dissolving plankton fizz. It is all synthesised live in the browser, with no audio files."
           ],
-          "image": "assets/img/phytoplankton-swarm/swarm.jpg",
-          "caption": "The swarm at rest. A live X / Y / Z readout floats beside every plankton as it wanders."
+          "image": "assets/img/invisible-forest/hand.jpg",
+          "caption": "A hand reaches in and the forest comes apart. The tags nearby switch to DISPERSING."
+        },
+        {
+          "heading": "A life in five lines",
+          "layout": "wide",
+          "body": [
+            "Live data tags float beside the nearest plankton. Each has up to five lines: life stage, how intact it is, depth and light, age and generation, and build.",
+            "The depths are artistic, not measured. The swarm is mapped onto the sunlit zone: about 5 m deep at the front, about 150 m at the back, where 1% of the surface light is left."
+          ],
+          "image": "assets/img/invisible-forest/tags.jpg",
+          "caption": "The forest with its data tags. The legend on the right was added for the piece's film and explains each line."
         },
         {
           "heading": "Pinch to look closer",
           "body": [
-            "Point at a plankton and touch thumb to index finger. A ring fills while the pinch is held; after half a second the camera glides in until the plankton fills much of the screen, and the rest of the swarm sinks into dark bokeh.",
-            "Up close, the same individual is redrawn from <strong>65,536 points</strong> instead of 4,096, grown from the same seed so its cell counts and spines match. A panel gives its name, classification, size, habitat, a short description and a fact, along with its live position and the parameters it was grown from.",
-            "With no camera, a mouse or touchscreen does the same: click to look closer, press and hold to dissolve."
+            "Point at a plankton and touch thumb to index finger. A ring fills while the pinch is held. After half a second the camera glides in until the plankton fills much of the screen, and the rest of the swarm sinks into dark bokeh. Pinch the water to glide back out.",
+            "Up close, the same individual is redrawn from <strong>65,536 points</strong> instead of 4,096, grown from the same seed so its cell counts and spines match. A panel gives its name, group, classification, size and habitat, a short description and a fact. Below come its live readings and the parameters it was grown from."
           ],
-          "image": "assets/img/phytoplankton-swarm/closeup.jpg",
-          "caption": "Close-up of Arachnoidiscus ehrenbergii, the 'spider-like disc', with its information panel.",
-          "layout": "wide"
-        },
-        {
-          "heading": "Light, not meshes",
-          "body": [
-            "Every plankton is a point cloud with a material per point: silica, rim or chloroplast. The look borrows from dark-field and fluorescence microscopy, where glass seen edge-on glows and chloroplasts carry their own colour.",
-            "Twenty species are generated procedurally, from diatoms such as <em>Coscinodiscus</em>, <em>Chaetoceros</em> and <em>Asterionella</em> to dinoflagellates such as the bioluminescent <em>Pyrocystis</em> and the red-tide alga <em>Karenia brevis</em>, coccolithophores, and colonies such as <em>Volvox</em>.",
-            "All 80 individuals live in one GPU texture, so changing a plankton's species is a single write while its particles are airborne. The new form simply condenses out of the cloud."
-          ],
-          "image": "assets/img/phytoplankton-swarm/species.jpg",
-          "caption": "Gallery view: one of every species in the library."
-        },
-        {
-          "heading": "The water sounds",
-          "body": [
-            "Soft glassy voices swell as a hand nears the plankton, pitched by species and placed where each one is. Dissolving plankton fizz with bubbles, and re-forming ones ring like glass, over a quiet underwater drone.",
-            "Everything is synthesised live in the browser. There are no audio files."
-          ]
+          "image": "assets/img/invisible-forest/closeup.jpg",
+          "caption": "Coscinodiscus wailesii, one of the largest diatoms, up to half a millimetre across."
         },
         {
           "heading": "Built for a gallery wall",
           "body": [
-            "The installation runs entirely in the browser on WebGL2 and works offline once set up. A launcher rebuilds it, serves it locally and opens Chrome full-screen in kiosk mode with the camera pre-approved.",
-            "It is made to run unattended. If the camera is unplugged it restarts and falls back to another camera; if the hand tracker fails it is rebuilt; if the GPU driver resets the page reloads. Hand detection runs on a background thread, and quality steps down by itself on slower machines."
+            "The installation runs in the browser on WebGL2 and works offline once set up. A launcher rebuilds it, serves it locally and opens Chrome full-screen in kiosk mode with the camera pre-approved.",
+            "It is made to run unattended. It restarts a lost camera or switches to the default one, rebuilds a failed hand tracker, and reloads after a GPU driver reset. Hand detection runs on a background thread, and quality steps down by itself on slower machines.",
+            "A built-in editor maps the image onto objects with perspective rectangles, triangles and soft-edged masks. Wider walls get more plankton: 411 of them at 5120 × 2240."
           ]
         },
         {
           "heading": "Try it here",
-          "embed": "installations/phytoplankton-swarm/?nocamera&mute",
-          "poster": "assets/img/phytoplankton-swarm/swarm.jpg",
+          "embed": "installations/invisible-forest/web/?mute",
+          "poster": "assets/img/invisible-forest/hero.jpg",
           "body": [
-            "Run the installation in this page with your mouse: click a plankton to look closer, press and hold to dissolve. For hand tracking, open the full installation and allow the camera."
+            "With no camera, a mouse or touchscreen stands in for the hand. A quick click on a plankton does what a pinch does, and pressing and holding dissolves. For hand tracking, open the full installation and allow the camera."
+          ]
+        },
+        {
+          "heading": "Credits",
+          "body": [
+            "By <strong>Amir Hossein Khazaei</strong>, Visualization Program, College of Performance, Visualization &amp; Fine Arts, Texas A&amp;M University. Specimens collected along the Antarctic Peninsula and scanned with FjordPhyto, UC San Diego.",
+            "Special thanks to Courtney Starrett, Michael Gayk, Benjamin Ennemoser, Dr. Jian Tao, Allison Cusick and Martina Mascioni.",
+            "The images are frames from a film of the running piece, with a scripted camera, hand and captions."
           ]
         }
       ],
@@ -462,14 +481,14 @@
       "links": [
         {
           "label": "Launch the installation",
-          "url": "installations/phytoplankton-swarm/"
+          "url": "installations/invisible-forest/"
         },
         {
           "label": "Mouse-only version",
-          "url": "installations/phytoplankton-swarm/?nocamera"
+          "url": "installations/invisible-forest/web/"
         }
       ],
-      "updated": "2026-11-26"
+      "updated": "2026-11-27"
     }
   ],
   "publications": [
