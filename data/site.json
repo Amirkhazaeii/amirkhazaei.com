@@ -21,135 +21,165 @@
       "slug": "unbaking-the-sun",
       "title": "Unbaking the Sun",
       "short": "Unbaking the Sun",
-      "tagline": "Training a network to remove the sun baked into aerial photos, with other years' photos of the same ground as the answer key: a step toward relightable 3D city scans.",
+      "tagline": "Removing the sun shadows baked into Google Photorealistic 3D Tiles, so a game engine can light a real city at any hour.",
       "theme": "Digital twins",
       "status": "ongoing",
       "year": 2026,
+      "role": "Course project, VIZA 669",
       "weight": 1.2,
       "scene": "sun",
-      "cover": "assets/img/unbaking-the-sun/cover.jpg",
+      "cover": "assets/img/unbaking-the-sun/cover_split.jpg",
       "tags": [
-        "PyTorch",
-        "U-Net",
         "Ray casting",
+        "SCUNet",
+        "PyTorch",
+        "Unreal Engine",
+        "3D Tiles",
         "USDA NAIP",
-        "USGS 3DEP lidar",
-        "Shadow removal",
-        "3D Tiles"
+        "Shadow removal"
       ],
-      "summary": "Photorealistic 3D city scans such as Google's 3D Tiles are built from aerial photos, so the sun of capture day is painted into every texture. A network that removes it needs examples with real answers. This project gets them from <strong>public aerial photos of the same ground, flown in other years under other suns</strong>. On aerial photos of 15 US sites, a small U-Net scored only on sites it never saw brings shadowed open ground, where two or more other photos agree on the answer, to a median colour error of <strong>6.7</strong>, against 12.0 for simple local brightening. That is about the level at which the answers themselves disagree, so this test cannot yet show further gains. The network has not yet been run on a 3D city scan.",
+      "summary": "Google Photorealistic 3D Tiles stream whole cities into game engines as textured meshes. The textures are aerial photos, so the sun of the day they were flown is painted in, and its shadows stay put when the engine's sun moves. This course project removes them for the Texas A&amp;M Academic Plaza. It finds the baked sun from the mesh and texture alone, measures the missing light with <strong>six public aerial photos</strong> flown under other suns, and uses a pretrained deep network, SCUNet, to remove the JPEG noise that brightening amplifies. Former shadows went from 13% to <strong>45%</strong> of the brightness of nearby sun-lit ground, and colour specks fell from 6.1% to 2.2% of the brightened pixels.",
       "stats": [
         {
-          "value": "12.0 → 6.7",
-          "label": "median colour error (dE), local brightening → network, on shadowed open ground at sites the network never saw, where 2+ other aerial photos agree"
+          "value": "13 → 45%",
+          "label": "brightness of former shadows, as a share of nearby sun-lit ground (100% = fully relit)"
         },
         {
-          "value": "15 / 15",
-          "label": "held-out sites where the network beats both kinds of simple brightening"
+          "value": "0 → 32%",
+          "label": "of former shadows count as fully fixed, at 70% or more of sun-lit brightness"
         },
         {
-          "value": "112",
-          "label": "aerial photos of 15 US sites, 2010–2025, with USGS lidar"
+          "value": "9.8 → 8.0",
+          "label": "colour error (dE, lower is better) of former shadows against nearby sun-lit ground; sun-lit ground itself scores 2.1"
         },
         {
-          "value": "21,900 m²",
-          "label": "of distinct open ground with a consensus answer (2+ other photos agree) in at least one photo"
+          "value": "6.1 → 2.2%",
+          "label": "of brightened texture pixels are colour specks, without and with the SCUNet clean-up"
         }
       ],
       "sections": [
         {
           "heading": "The sun is baked in",
+          "layout": "wide",
           "body": [
-            "Photorealistic 3D city scans are now common in games, simulation and digital twins. Their textures are aerial photographs, so the sun of the day they were flown is painted into them, along with every shadow it cast.",
-            "A game engine adds its own sun. The painted shadows never move, so at most hours the scene shows two sets of shadows that disagree. The goal is a shadow-free texture, so the engine can light the city at any hour.",
-            "The scene at the top of this page is a synthetic block city. <strong>Baked</strong> keeps a fixed capture-day sun and its shadows, as a scan would. <strong>Unbaked</strong> removes them, so only the sun you move with the slider casts shadows. It shows the goal; the real results are further down."
+            "Google Photorealistic 3D Tiles are aerial photos wrapped onto a city mesh. The shadows of the day the photos were flown are painted into the texture.",
+            "A game engine adds its own sun. Move it, and every object gets a second shadow that disagrees with the painted one: around noon, two shadows of the same tree point different ways. The goal is a shadow-free texture, so the engine can light the city at any hour. The input is only what the tiles deliver: a mesh and a texture, with no capture time.",
+            "The scene at the top of this page is a synthetic block city. <strong>Baked</strong> keeps a fixed capture-day sun and its shadows, as a scan would. <strong>Unbaked</strong> removes them, so only the sun you move with the slider casts shadows. The work itself was done on the Texas A&amp;M Academic Plaza. The pictures below are synthetic test cities, public aerial photos, charts and diagrams, not the tiles themselves."
           ],
-          "image": "assets/img/unbaking-the-sun/baked_1000.jpg",
-          "caption": "The aerial texture of a synthetic city, with its capture-day sun and shadows baked in."
+          "image": "assets/img/unbaking-the-sun/synthetic_sun_baked_in.jpg",
+          "caption": "A synthetic city. Left: the capture-day sun (135°, 48°). Centre: the engine's sun moved to 250°, 34°, with the texture still baked; red outlines mark shadows painted into the texture. Right: the same sun on an unbaked texture."
         },
         {
-          "heading": "Why real answers are hard",
+          "heading": "Why not just brighten?",
           "body": [
-            "The obvious fix is to brighten the shadows. It falls short. In Google's tiles of the Texas A&amp;M Academic Plaza, shadowed ground sits at about 13% of the brightness of nearby sun-lit ground. The textures are JPEGs, which store colour at half resolution in blocks spanning 16 × 16 texels (about 2.5 m). Brightening shade that much also amplifies the compression noise, and it cannot restore detail that was never stored.",
-            "A learned model could do better, but to train it and to test it you need real answers: the same ground, photographed with and without the shadow. A city scan has only one capture. The first version of this project, a course pipeline on one site, had no ground truth for the relit colours."
+            "A shadow pixel has lost information. In Google's texture of the plaza, shadowed ground sits at about 13% of the brightness of nearby sun-lit ground, and deep shade right next to walls at about 1/70.",
+            "The textures are JPEGs with 4:2:0 chroma subsampling: colour is stored at half resolution and compressed in blocks that span 16 × 16 texels (pixels of the texture), about 2.5 m. Shade is lit only by the bluish sky, and brightening it 8 to 9 times also amplifies what the compression threw away, so plain brightening gives lavender casts, blocks and halos. And 40% of shadow pixels have no sun-lit reference nearby.",
+            "Two things are needed: new measurements of the light, from public photos, and a way to remove the amplified noise. The second is where deep learning comes in."
+          ],
+          "image": "assets/img/unbaking-the-sun/synthetic_brighten_jpeg.jpg",
+          "caption": "A re-enactment on a synthetic texture, not the plaza. Shade lit only by bluish sky light is darkened to 13%, given a little sensor noise, saved as a 4:2:0 JPEG, then brightened 7.7 times with a hard shadow mask: a lavender cast, blotchy colour and bright halos along the shadow edge."
+        },
+        {
+          "heading": "Seven stages",
+          "layout": "wide",
+          "body": [
+            "The final pipeline has seven stages. (1) Map every texel back onto the mesh, so it knows its 3D position and surface direction. (2) Find the baked sun. (3) Build a soft shadow mask that tells tree canopy from building shade. (4) Measure the real gain with six public aerial photos. (5) Remove the amplified noise with a pretrained network, SCUNet. (6) Clean up the last artefacts with rules. (7) Put the texture back on the same mesh and relight it live in Unreal Engine.",
+            "A full build takes about 7 minutes on one laptop (RTX 4070, 8 GB GPU). It brightens 2.6 million texels across 127 texture atlases, the image files the plaza's texture is packed into."
+          ],
+          "image": "assets/img/unbaking-the-sun/pipeline.jpg",
+          "caption": "Stages 1–3 are computed from geometry, stage 4 is measured, stage 5 is learned, and stages 6–7 are rules and the engine."
+        },
+        {
+          "heading": "Find the sun",
+          "layout": "wide",
+          "body": [
+            "The tiles carry no capture time, so the sun is recovered from the texture and mesh alone, with no machine learning. For each candidate direction, rays traced through the mesh predict its shadows, and a score asks how well they explain the texture: a simple sky-plus-sun lighting fit, plus how well predicted and real shadow edges line up. The search runs coarse to fine, in 5°, 1° and 0.25° steps, about 1,500 directions in all.",
+            "On five synthetic cities with known suns, the mean error is 0.07°. On the plaza it finds an azimuth of 202.5° (clockwise from north) and an elevation of 32.5°, which fits an early-afternoon flight around the end of December. The year is unknown."
+          ],
+          "image": "assets/img/unbaking-the-sun/sun_search_validation.jpg",
+          "caption": "A synthetic city with a known sun. Left: the baked aerial texture, which with the mesh is the only input. Centre: the true cast shadow for a sun at 135°, 48°. Right: the shadow from the recovered sun, 135.0°, 47.75°."
+        },
+        {
+          "heading": "Seven versions, one ceiling",
+          "layout": "wide",
+          "body": [
+            "The first seven versions used only Google's own pixels: estimate a brightening gain from pairs of pixels across shadow edges, then multiply. They tried one global gain, local gains, gains per region and per material, and statistics matching. None got past about 30% of sun-lit brightness, and each fix made a new artefact: square blocks in V4, lavender footprints in V6, white patches in V7.",
+            "Then a twist: Unreal was not relighting the tiles at all. They are marked as unlit and carry no surface normals, so moving the engine's sun changed the rendered pixels by 1.45 out of 255 on average. Once that was fixed, the same sun change moved them by 41."
+          ],
+          "image": "assets/img/unbaking-the-sun/v1_v7_brightening.jpg",
+          "caption": "Brightness of former shadows as a share of nearby sun-lit ground, for Google's original texture and versions V1–V7. The target is 100%."
+        },
+        {
+          "heading": "Six suns, one plaza",
+          "layout": "wide",
+          "body": [
+            "So the missing light was measured instead, with six public orthophotos (aerial photos corrected to a map) of the plaza, flown from 2014 to 2022 under different suns: five from USDA NAIP and one 15 cm Texas state photo from January 2019. 96% of the ground that is shadowed in Google's texture is sun-lit in at least one of them, and 83% in two or more.",
+            "Each photo is aligned to a top-down view of the textured mesh by matching brightness edges, with shifts of about 1 to 4 m, and its sun is fitted from its own shadows. The real gain from shadow to sun is then measured per region and material, a median of 8.9 times. Colour is matched to the photos locally, so the fine detail of the original texture is kept. In the final build, 78% of the shadowed ground got a gain measured from the photos."
+          ],
+          "image": "assets/img/unbaking-the-sun/naip_five_suns_shadows.jpg",
+          "caption": "The five NAIP photos of the plaza, each with its sun. Red marks ground in shadow in that photo, from USGS lidar and the photo's own sun; these suns were fitted with lidar and differ by 1 to 4° from those the pipeline fitted with the mesh. Last panel: lidar height above ground, trees in green. The Texas state photo is not shown."
+        },
+        {
+          "heading": "Deep learning: SCUNet",
+          "layout": "wide",
+          "body": [
+            "Brightening about 9 times also brightens the JPEG noise into purple, teal and yellow specks. Removing noise of an unknown kind is blind denoising, so the pipeline uses SCUNet (Zhang et al., 2023), a Swin-Conv U-Net pretrained for blind denoising of real photos. There was no ground truth to train or fine-tune on, so only its published weights are used.",
+            "Each Swin-Conv block splits its channels. One half goes through a Swin transformer, which attends within 8 × 8 windows that shift from block to block, for wider context. The other half goes through a residual convolution, for local detail. A 1 × 1 convolution joins them again. The blocks sit in a U-Net, which works at four resolutions and passes detail across with skip connections: 17.9 million parameters in all. It runs on 512-pixel tiles with a 48-pixel overlap and cleans all 127 atlases in about 20 seconds on the laptop GPU."
+          ],
+          "image": "assets/img/unbaking-the-sun/scunet_architecture.jpg",
+          "caption": "SCUNet as used here: four Swin-Conv blocks per level at 64, 128 and 256 channels, and 512 at the bottom. Inset: one Swin-Conv block."
+        },
+        {
+          "heading": "Keeping the network in check",
+          "layout": "wide",
+          "body": [
+            "Out of the box, the network changed too much: it smoothed real texture, and once cooled a whole wall to blue-grey. Four guards keep it in check. Its weight grows with the brightening a texel received: none below 1.15 times, full from 3 times, so untouched texels stay as they were. It keeps all of the network's colour fix but only 30% of its brightness change. Broad colour shifts are kept only if they do not turn a patch bluer. And the unused border pixels between the texture's separate patches are filled from the nearest patch first, so unrelated pixels do not leak in.",
+            "Among brightened texels, colour specks fell from 6.1% to 2.2%. A speck is a texel whose hue and saturation (CIELAB a*b*) are more than 10 units from the median of its 5 × 5 neighbourhood. In blind comparisons against the same build without it, SCUNet was preferred in 10 of 10 top-down and 6 of 6 close-range views; the judges were AI agents, not people. A JPEG deblocking network, FBCNN, added nothing consistent. Diffusion and inpainting models were ruled out: they need 12–16 GB of GPU memory, more than the laptop's 8 GB, and what they paint is plausible, not correct."
+          ],
+          "image": "assets/img/unbaking-the-sun/scunet_weight_ramp.jpg",
+          "caption": "How much of SCUNet's change is kept, against the brightening a texel received. The median measured brightening was 8.9 times."
+        },
+        {
+          "heading": "About twenty builds",
+          "layout": "wide",
+          "body": [
+            "From the first photo-filled build to the final one took about twenty builds. Each was judged three ways: metrics, crops of known trouble spots, and close-ups in Unreal. The problems came roughly in this order: grain and purple specks, missed shadows, seam grids, lavender casts, 'camouflage' lawns where a hazy photo voted grass to be paving, dark seams at the edges of the texture's patches, and finally thin grey veins and lavender patches on paving.",
+            "The last two clean-up rounds took 17 trials. Limiting the gain one colour channel at a time shifted hues, so all three channels are now limited together. A fixed sun-lit reference warmed real grey concrete to orange, so a pixel is now flagged as a cast only where it is bluer or darker than the median paving within 16 m. A light grey curb that turned beige, and two tree-shaded paths that turned lavender again, set the final rule. Among flagged pixels, three questions decide, the first two asked of Google's original image: is the pixel brighter than its surroundings within about 2.5 m, is it bluish as if lit only by the sky, and is it inside a building's shadow? Yes to all three means a lighter material, which keeps its relit colour. The other casts are recoloured and lifted from neighbours of the same material. Tests lock the fixes in, each checked to fail with its fix removed."
+          ],
+          "image": "assets/img/unbaking-the-sun/builds_history.jpg",
+          "caption": "Scored builds, from Google's original through V1–V7 to the final v8s. Top: brightness of former shadows and the share fully fixed (at least 70% of sun-lit). Bottom: colour error dE; hollow points mark builds where the metric counted relit grass as off-colour paving."
+        },
+        {
+          "heading": "Results",
+          "layout": "wide",
+          "body": [
+            "Scoring uses a 120 m box of the plaza, rendered top-down at 10 cm per pixel. The shadow set is ground that is at least 2.2 times darker than nearby sun-lit ground of the same kind in Google's original.",
+            "Former shadows went from 13% to 45% of the brightness of nearby sun-lit ground, and 32% now count as fully fixed, up from none. The colour error dE fell from 9.8 to 8.0. Here dE is the median distance in CIELAB, a colour space where equal distances look about equally different, between former shadows and nearby sun-lit ground. It counts hue and saturation but not brightness, and lower is better. Sun-lit ground itself scores 2.1, so a gap remains. In Unreal, the sun can now move and the engine casts the shadows, though many former shadows are still darker than their surroundings."
+          ],
+          "image": "assets/img/unbaking-the-sun/results_numbers.jpg",
+          "caption": "Scores for Google's original texture and the final unbaked texture on the 120 m scoring box: brightness of former shadows, share fully fixed, and colour error dE. The dotted line is the score of sun-lit ground itself."
+        },
+        {
+          "heading": "Limits and lessons",
+          "body": [
+            "<ul><li>More than half of former-shadow ground is still below 70% of sun-lit brightness.</li><li>The photos see only the ground, so walls, roofs and tree crowns still use the older brightening.</li><li>A faint line remains at one wall base, seams already in the source texture stay, and lawns look flat.</li><li>Only one site, the plaza, was processed; the tiles around it stay baked.</li><li>The blind reviewers were AI judges, not a user study.</li></ul>",
+            "The lessons for deep learning: use a network where its prior fits, here noise, and measurements where information is missing, here light. A pretrained model needs guards on what it may change, where and how much. Metrics sometimes disagreed with the eye, so every build was judged with numbers, crops and close-ups.",
+            "Next steps for the plaza pipeline: train a small network on its photo-filled pairs, add lidar tree crowns as a matte and as hidden shadow casters, run a human study, and try a second site."
           ]
         },
         {
-          "heading": "Answers from other years",
+          "heading": "What came next",
           "layout": "wide",
           "body": [
-            "Public aerial photos of the same place are flown again every few years, on different days and at different hours. Ground that is shadowed in one photo is often sun-lit in another. That sun-lit view is a real, measured answer for what the shadowed ground should look like, and no Google data is needed. Earlier studies have used several dates too; the end of this page sets this work against them.",
-            "USGS lidar gives the 3D shape. Only the date of each photo is known, so its sun is fitted from its own shadows and the lidar. A pixel counts as shadow only where the lidar casts a shadow, the photo is dark, the ground is open and the pixel is at least 1 m from a shadow edge. The sun-lit view from another photo is then colour-matched to the shadowed photo, using ground that is sun-lit in both. Where two or more other photos agree, the pixel gets a <strong>consensus answer</strong>.",
-            "Errors are measured in <strong>dE</strong>: the distance between two colours in the CIELAB colour space, counting both brightness and hue. Lower is better, and 0 means identical.",
-            "Two simple baselines set the bar. <strong>Local brightening</strong> scales each shadowed pixel, per colour channel, by the ratio between sun-lit and shadowed ground of the same kind (vegetation or other) in a 16 m window around it. <strong>Global brightening</strong> uses one such ratio per kind for the whole photo.",
-            "The first test ran at Texas A&amp;M with six photos and 2018 lidar. The suns of the five NAIP photos came out 0.6–2.3° from the sun path of their dates. 60% of the confident shadow got at least one answer. Two independent answers for the same pixel differ by a median of 4.3 dE, while simple brightening misses them by about 9–11 on the five NAIP photos."
-          ],
-          "image": "assets/img/unbaking-the-sun/crossepoch_pair_tamu.jpg",
-          "caption": "The same ground in different years under different suns, at Texas A&M. Ground shadowed in the 2022 NAIP photo (afternoon sun from the west) is sun-lit in 2020 (morning sun from the east). Lidar marks confident shadow on open ground, and other photos supply real answers there, colour-matched to the 2022 photo. Where two or more agree, the answer is a consensus target. The figure was rebuilt from the five NAIP photos and USGS 3DEP lidar only; the training set at this site also uses one Texas state photo as an answer source. Answers cover open ground at 0.5 m, so they measure colour and brightness, not fine texture."
-        },
-        {
-          "heading": "Fifteen sites, one pipeline",
-          "layout": "wide",
-          "body": [
-            "The same pipeline then ran on 15 US sites in 12 states: 11 campuses in different climates, two downtowns, a capitol park and a suburb. Each site is a 220 m box with every USDA NAIP flight from 2010 to 2025 and one USGS 3DEP lidar survey. Texas A&amp;M, the first test site, keeps that test's five NAIP flights from 2014–2022 and one Texas state photo. That makes 112 photos. Of 17 candidate sites, two were dropped because their lidar was missing or had no map projection. The lidar of the other 15 came in four map projections and two unit systems, all read from the files themselves. The lidar reader was extended once, for older Illinois files, and no site needed hand tuning.",
-            "Across the sites, 831,589 pixels in the 112 photos are confidently shadowed open ground, covering about <strong>107,500 m²</strong> of distinct ground. 51.7% of these pixels have at least one real answer, and 14% have a consensus answer, which covers about 21,900 m² of distinct ground. Fitted from lidar and photo, the sun lands a median 1.56° from the sun path of each photo's date. Only the date is known, so this checks plausibility, not the exact time.",
-            "The answers are not perfect. Two independent answers for the same pixel differ by a median of about 7.1 dE across sites, from 4.3 at Texas A&amp;M to 12.8 at Urbana, probably because Urbana's lidar is far in time from its photos. Dense trees limit Gainesville to 30% coverage."
-          ],
-          "image": "assets/img/unbaking-the-sun/crossepoch_15_sites.jpg",
-          "caption": "The 15 study sites in 12 states: campuses in different climates, two downtowns, a capitol park and a suburb. Each is a 220 m box with every NAIP flight from 2010 to 2025 (at Texas A&M, the five 2014–2022 flights from the first test, plus one Texas state photo that is not shown) and one USGS 3DEP lidar survey. The numbers are each site's median colour error with local brightening and with a network that never saw that site."
-        },
-        {
-          "heading": "A small network, tested on unseen sites",
-          "body": [
-            "The network is a plain U-Net in PyTorch with about 4.4 million parameters. It works at 0.5 m per pixel and is trained on 64 m crops, so it can compare a shadow with sun-lit ground tens of metres away. It does not paint new pixels: it predicts a per-pixel colour gain on top of local brightening, so it starts from a sensible guess and learns the correction.",
-            "<ul><li><strong>Inputs:</strong> the photo's colours, normalised by its own sun-lit ground so exposure and white balance cancel; the cast shadow for the fitted sun; local darkness; height above ground; how much sky each point sees; the sun's elevation; and the local-brightening result. A textured 3D city tile carries the same kinds of information, but here they come from lidar and the fitted sun. On a tile they would have to come from the mesh and the sun found in its texture, and the vegetation mask behind local brightening from colour and height.</li><li><strong>Loss:</strong> distance to the real answers (consensus answers count fully, other answers 0.3), a small term that leaves sun-lit ground alone, a smoothness term on the gain, and colour errors weighted three times brightness errors.</li><li><strong>Testing:</strong> the 15 sites are split into five groups of three. For each group, a fresh model is trained on the other 12 sites and scored only on the three it never saw.</li></ul>",
-            "Each model trains in 3.5 to 6 minutes on a laptop GPU (RTX 4070, 8 GB): 4,000 steps on 64 m crops, mostly centred near answered ground and randomly rotated and flipped. Photos whose fitted sun is more than 5° from the sun path of their date are left out of training but still scored."
-          ]
-        },
-        {
-          "heading": "Results on sites it never saw",
-          "layout": "wide",
-          "body": [
-            "Over 115,606 consensus pixels from all 15 sites, each scored by a model that never saw it, the median colour error is <strong>6.7 dE</strong> for the network, 12.0 for local brightening, 12.9 for global brightening and 42.8 with no relighting. Scored against all answers, including single ones, which are noisier, the network still beats local brightening on 106 of the 111 photos with enough answers to score.",
-            "The network beats both simple methods at all 15 sites. Its median is below that site's answer noise at 9 of them, and less than 1 dE above it at 2 more. Its bad cases are milder too: the 90th-percentile error is 15.3, against about 49 for local and 40 for global brightening.",
-            "Two changes did most of the work: weighting colour errors more than brightness errors (8.1 → 7.4), and starting from local brightening instead of the raw photo (7.4 → 6.7). The extra geometry inputs moved the score only from 6.85 to 6.73, which one training run cannot establish."
+            "Training a network needs real answers, and a city scan has only one capture. So the follow-up research builds training pairs from public data alone. NAIP aerial photos of the same ground are flown every few years under different suns, so ground shadowed in one year is often sun-lit in another, and USGS lidar confirms which pixels are truly in shadow. At 15 US sites, 112 public aerial photos from 2010 to 2025, all but one from NAIP, gave real, measured answers for shadowed ground.",
+            "A small U-Net trained on these pairs, and scored only on sites it never saw, brings shadowed open ground, where two or more other-year photos agree on the answer, to a median colour error of <strong>6.7</strong>, against 12.0 for simple local brightening, and does better at all 15 sites. That is about as closely as the answers agree with each other. This error counts brightness too and is measured against real photos, so it is not comparable with the plaza's dE above. The network works on 0.5 m aerial photos and has not yet been run on a 3D city tile; that comes next."
           ],
           "image": "assets/img/unbaking-the-sun/heldout_per_site_chart.jpg",
-          "caption": "Every site was scored by a network that never saw it: five groups, each model trained on 12 sites and tested on 3. Median colour error against consensus answers on shadowed open ground: local brightening 12.0 dE, the network 6.7 dE. The network does better at all 15 sites. Grey ticks show how much two independent single answers disagree (the noise floor, a median of about 7 dE across sites). One training run per setting. Settings were tuned on 6 of these sites; the other 9 were not used for tuning, but an early full run had already scored all 15. The College Station row also includes one Texas state photo, both as a scored photo and as a source of answers."
-        },
-        {
-          "heading": "Where it still falls short",
-          "layout": "wide",
-          "body": [
-            "Per site, the network's median error sits at the answers' own noise level, typically 0.1 dE below it. That noise is measured between two single answers. A consensus answer averages several and is less noisy, so the network can land below it. Further progress cannot be measured until the noise of consensus answers is estimated properly and cleaner test answers exist.",
-            "<ul><li>Settings were tuned on 6 of the 15 sites. The other 9 were not used for tuning, but they are not a fully clean test: an early full run, made before this protocol was set, had already scored all 15. On those 9 the network still wins everywhere: 6.7 against 13.3 for local brightening (median of the per-site scores).</li><li>Each setting was trained once, with one seed, so per-site differences under about 0.5 dE mean little.</li><li>The answers cover open ground at 0.5 m, at least 1 m from shadow edges. They measure colour and brightness, not fine texture, walls, ground under trees or the shadow edges themselves.</li><li>Visible artefacts remain: a faint dark line along some shadow edges, a hazy, bluish-grey fill on some paving, an occasional bright spot, and shaded tree crowns that get lightened.</li><li>The only comparisons so far are simple brightening. Published shadow-removal networks and deSEO-style targets are still to run.</li><li>Training and testing are US only, and the network has not yet been run on a 3D city tile. Tile textures are about three times finer than this 0.5 m grid and JPEG-compressed, and a tile's geometry and sun would come from its mesh and texture, not lidar. The network has seen none of this, so it will need adapting first.</li></ul>"
-          ],
-          "image": "assets/img/unbaking-the-sun/heldout_results.jpg",
-          "caption": "Relighting shadowed ground at three held-out sites. Columbus was one of the six sites used to tune settings; Sacramento and Salt Lake City were not. Simple local brightening (second column) leaves blotches and colour fringes. The network (third column) gives smoother colours, closer to the real answers from other years' NAIP photos (last column; the photo is shown where no answer exists). The three sites were picked by hand; the crop within each is chosen automatically where answers are densest. Clear flaws remain. The output is soft at 0.5 m, with faint dark lines along some shadow edges, and shaded tree crowns are lightened. At Sacramento, the shadow right next to the building is only partly removed and leaves a broad dark band. At Columbus the fill is hazy and bluish-grey where the answers are beige, and soft dark halos ring the tree crowns. At Salt Lake City the street comes out greyer than the answers."
-        },
-        {
-          "heading": "Where it started",
-          "body": [
-            "Unbaking the Sun began as a course project for VIZA 669, Introduction to Deep Learning, at Texas A&amp;M. That pipeline worked on Google's 3D Tiles of the Academic Plaza and was scored on a 120 m box.",
-            "It first found the baked sun from the mesh and texture alone, with no metadata. It tested about 1,500 candidate sun directions by ray casting and kept the one whose shadows best explain the texture. No machine learning is involved in this step. On five synthetic cities with clean geometry and known suns, the mean error is 0.07°. Rounded, blobby buildings like those in real reconstructions bias the elevation about 8° low.",
-            "It then relit the shadows with gains measured from six aerial photos of the plaza (five NAIP, one Texas state). Former shadows rose from 13% to 45% of nearby sun-lit brightness. Brightening that much also amplified JPEG noise, and that was the deep-learning step: a pretrained SCUNet (Swin-Conv U-Net) removed it, with guards on what it could change; for example, only 30% of its brightness change was kept. Colour specks fell from 6.1% to 2.2%. The lesson carried over: use a network where its prior fits, and measurements where information is missing.",
-            "But the pipeline needed photos of the exact place, its rules were tuned by hand, and it had no ground truth for the relit colours."
-          ],
-          "image": "assets/img/unbaking-the-sun/validation.jpg",
-          "caption": "A synthetic city with a known sun: the baked aerial texture (left), the true cast shadow (centre), and the shadow predicted from the sun recovered from texture and geometry, 135.0° and 48.0° (right)."
-        },
-        {
-          "heading": "Prior work and what's next",
-          "body": [
-            "Using several dates is not new. The closest prior work, deSEO (Beltrame et al., ISPRS Annals 2026), pairs satellite images from several dates with a surface model, takes the least-shadowed date as the target and trains a GAN. Gorte and van der Sande (2014) used lidar to find shadows in aerial photos from two years and corrected them with per-channel factors, for change detection. Le and Samaras (ECCV 2020) scored shadow removal on pixels seen both lit and shadowed in fixed-camera video. Song and Qin (2024) relight aerial photogrammetric meshes by ray tracing, with the sun known from metadata, close to the course pipeline.",
-            "What this project adds is the combination: aerial photos from national public archives that cover most of the US; per-pixel answers, accepted only where the lidar says shadowed in one photo and lit in another; colours matched on ground lit in both, a standard remote-sensing normalisation; and agreement across two or more other photos, which earns an answer full weight in training and is required for scoring. The aim is relighting 3D city tiles.",
-            "Next:",
-            "<ul><li>three training seeds per setting, and a proper noise estimate for consensus answers;</li><li>a fresh set of cities never used for any choice;</li><li>comparisons with published shadow-removal networks and with deSEO-style targets;</li><li>fixing the edge and tree-crown artefacts by leaving sun-lit ground and crowns alone unless the geometry shadows them;</li><li>adapting the network to finer, JPEG-compressed tile textures and running it on an openly licensed photogrammetric 3D city mesh.</li></ul>"
-          ]
+          "caption": "Follow-up research: each of 15 US sites scored by a network that never saw it. Median colour error against answers that two or more other-year photos agree on, on shadowed open ground: simple local brightening 12.0, the network 6.7. Grey ticks show how much two independent answers disagree. One training run per setting; settings were tuned on 6 of the 15 sites."
         }
       ],
       "links": [],
-      "updated": "2026-11-19"
+      "updated": "2026-12-02"
     },
     {
       "slug": "cold-rolling-digital-twin",
