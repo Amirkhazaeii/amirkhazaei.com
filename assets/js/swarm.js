@@ -10,6 +10,16 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
 const STRIDE = 10; // hx, hy, x, y, vx, vy, seed, seed2, heat, delay
 
+// Formation feel: "soft swirl" (picked in the particle lab, Dec 2026). Calmer than the first
+// version: about a third of the spin, a slower pull, and smaller circling once the word is formed.
+const SPEED = 0.75;   // time scale of the whole motion
+const SPIN = 0.0075;  // sideways force while a point arrives (first version: 0.02)
+const DIST = 0.8;     // how far from the letters the intro cloud starts
+const STAGGER = 1.2;  // how spread out in time the arrivals are
+const IDLE = 0.45;    // circling and gust at rest (first version: 1)
+const RAMP = 1.8;     // seconds for the pull to reach full strength (first version: 0.9)
+const DAMP = 0.88;    // share of velocity kept each frame (first version: 0.84)
+
 const live = new Set();
 const mouse = { x: -1e5, y: -1e5 };
 let raf = 0, last = 0, listening = false;
@@ -79,11 +89,11 @@ function build(el, intro) {
       P[o + 4] = old.P[q + 4]; P[o + 5] = old.P[q + 5];
     } else if (intro && !REDUCED) {
       // start as a loose cloud drifting in from the left, then condense into the letters
-      const a = Math.random() * TAU, r = s.fs * (0.6 + Math.random() * 2.2);
-      P[o + 2] = hx - s.fs * 1.6 + Math.cos(a) * r;
+      const a = Math.random() * TAU, r = s.fs * (0.6 + Math.random() * 2.2) * DIST;
+      P[o + 2] = hx - s.fs * 1.6 * DIST + Math.cos(a) * r;
       P[o + 3] = hy + Math.sin(a) * r * 0.5;
       P[o + 4] = Math.random() * 2; P[o + 5] = (Math.random() - 0.5) * 2;
-      P[o + 9] = 0.05 + (hx / (s.w + 2 * s.pad)) * 0.55 + Math.random() * 0.35;
+      P[o + 9] = (0.05 + (hx / (s.w + 2 * s.pad)) * 0.55 + Math.random() * 0.35) * STAGGER;
     } else {
       P[o + 2] = hx; P[o + 3] = hy;
     }
@@ -100,17 +110,17 @@ function build(el, intro) {
 function step(el, dt, now) {
   const S = el._sw;
   if (!S) return;
-  const k = Math.min(3, dt * 60);
+  const k = Math.min(3, dt * 60 * SPEED), kr = Math.min(3, dt * 60);
   const t = now / 1000;
-  const life = (now - S.t0) / 1000;
+  const life = ((now - S.t0) / 1000) * SPEED;
   const rect = el.getBoundingClientRect();
   const mx = mouse.x - rect.left + S.pad, my = mouse.y - rect.top + S.pad;
   const R = S.fs * 1.1, R2 = R * R, push = S.fs * 0.11;
-  const orbit = S.step * 0.32;
+  const orbit = S.step * 0.32 * IDLE;
   // a slow gust crosses the word every nine seconds
   const gust = ((t % 9) / 9) * 1.8 - 0.4;
-  const gAmp = S.fs * 0.04;
-  const damp = Math.pow(0.84, k), cool = Math.pow(0.95, k);
+  const gAmp = S.fs * 0.04 * IDLE;
+  const damp = Math.pow(DAMP, k), cool = Math.pow(0.95, kr);
   const P = S.P, W = S.cw;
   for (let i = 0; i < S.n; i++) {
     const o = i * STRIDE;
@@ -128,18 +138,18 @@ function step(el, dt, now) {
       const gw = Math.exp(-g * g * 60) * gAmp;
       const tx = hx + Math.cos(t * (0.6 + sd2) + ph) * orbit + Math.sin(ph * 3) * gw;
       const ty = hy + Math.sin(t * (0.8 + sd2 * 0.7) + ph) * orbit + Math.cos(ph * 3) * gw;
-      // the pull ramps up after a point joins, and a sideways term makes the arrival swirl
-      const ramp = Math.min(1, -wait / 0.9);
-      const kk = 0.012 + 0.05 * ramp;
+      // the pull ramps up after a point joins, and a gentle sideways term makes the arrival swirl
+      const ramp = Math.min(1, -wait / RAMP);
+      const kk = 0.008 + 0.04 * ramp;
       const dx = tx - x, dy = ty - y;
-      ax = dx * kk - dy * 0.02 * (1 - ramp);
-      ay = dy * kk + dx * 0.02 * (1 - ramp);
+      ax = dx * kk - dy * SPIN * (1 - ramp);
+      ay = dy * kk + dx * SPIN * (1 - ramp);
     }
     const ex = x - mx, ey = y - my, d2 = ex * ex + ey * ey;
     if (d2 < R2) {
       const d = Math.sqrt(d2) || 1, f = 1 - d / R, F = f * f * push;
       ax += (ex / d) * F; ay += (ey / d) * F;
-      P[o + 8] = Math.min(1, P[o + 8] + f * 0.3 * k);
+      P[o + 8] = Math.min(1, P[o + 8] + f * 0.3 * kr);
     }
     vx = (vx + ax * k) * damp; vy = (vy + ay * k) * damp;
     P[o + 2] = x + vx * k; P[o + 3] = y + vy * k;
